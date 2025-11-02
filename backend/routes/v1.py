@@ -1,5 +1,10 @@
 from fastapi import APIRouter
 
+from backend.agents.coordinator import call_coordinator
+from backend.agents.documenter import call_documentation
+from backend.agents.reviewer import call_code_review
+from backend.agents.tester import call_test_generator
+
 
 router = APIRouter(prefix="/v1")
 
@@ -9,27 +14,23 @@ async def get_status():
 
 @router.post("/review")
 async def review_code(code: str):
-    # Placeholder for code review logic
-    return {"review": f"Reviewed code: {code}"}
+    return call_code_review.run(code)
 
 @router.post("/document")
 async def document_code(code: str):
-    # Placeholder for code documentation logic
-    return {"documentation": f"Documented code: {code}"}
+    return call_documentation.run(code)
 
 @router.post("/test")
 async def test_code(code: str):
-    # Placeholder for code testing logic
-    return {"test": f"Tested code: {code}"}
+    return call_test_generator.run(code)
 
 @router.post("/pipeline")
 async def run_pipeline(code: str):
-    # Placeholder for running full pipeline
-    return {
-        "review": f"Reviewed code: {code}",
-        "documentation": f"Documented code: {code}",
-        "test": f"Tested code: {code}"
-    }
+    return run_pipeline(code)
+
+@router.post("/agentic")
+async def agentic_process(code: str):
+    return call_coordinator(code)
 
 @router.get("/logs")
 async def get_logs():
